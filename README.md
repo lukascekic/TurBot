@@ -1,6 +1,6 @@
 # TurBot - AI Agent for Tourism Agencies
 
-TurBot is an advanced generative AI agent developed for RBT Hackathon 2025, serving as a digital assistant for tourism agencies. It enables precise search and recommendations for tourism packages in Serbian language using an Enhanced RAG architecture.
+TurBot is a chatbot for tourism agencies. I built it solo in 24 hours at RBT Hackathon 2025, where it won 2nd place. It searches and recommends travel packages from PDF catalogs, in Serbian, using retrieval-augmented generation (RAG).
 
 ## Quick Start
 
@@ -30,7 +30,7 @@ docker compose up --build
 
 #### Backend Setup
 ```bash
-cd app/backend
+cd backend
 python -m venv venv
 source venv/bin/activate  # On Windows: venv\Scripts\activate
 pip install -r requirements.txt
@@ -44,40 +44,40 @@ python main.py
 
 #### Frontend Setup
 ```bash
-cd app/frontend
+cd frontend
 npm install
 npm run dev
 ```
 
 ### Bulk Load Documents
 ```bash
-cd app/backend/tests
+cd backend/tests
 python bulk_load_pdfs.py
 ```
-**Note**: The script automatically searches for PDF documents in the `ulazni-podaci/` folder at the project root.
+**Note**: The script looks for PDF documents in the `ulazni-podaci/` folder at the project root. That folder is not part of this repository. Create it and put the PDF catalogs there.
 
 ### Performance Testing
 ```bash
-cd app/backend
+cd backend
 python test_token_consumption.py
 ```
 **Functionality**:
-- Tests cost efficiency of the system (target < 0.5 EUR per 1000 queries)
-- Measures token consumption for different query types
-- Generates detailed performance reports
+- Sends 20 test queries and records the response time of each
+- Estimates token use from text length (4 characters per token, plus 900 tokens for the system prompt) and the cost that follows from it. It does not read real token counts from the API
+- Writes the results to a JSON file
 
 ## Application Overview
 
 **TurBot** is an AI agent with dual interface:
-- **Client Interface** (`/client`) - Consumer-friendly chat for end users
-- **Agent Interface** (`/agent`) - Professional dashboard for tourism agents
+- **Client Interface** (`/`) - Chat for end users
+- **Agent Interface** (`/agent`) - Dashboard for agency staff
 
 The system processes PDF documents of tourism packages and enables advanced search using natural language in Serbian.
 
 ## Project Structure
 
 ```
-app/
+TurBot/
 ├── backend/
 │   ├── main.py              # FastAPI server
 │   ├── routers/
@@ -95,7 +95,7 @@ app/
 │       └── conversation.py  # Chat models
 └── frontend/
     ├── app/
-    │   ├── client/          # Consumer interface
+    │   ├── page.tsx         # Consumer interface
     │   └── agent/           # Professional interface
     ├── components/
     │   └── ChatBubble.tsx   # Shared chat component
@@ -133,7 +133,7 @@ app/
 ### 2. Self-Querying
 - **Natural language parsing** to structured filters
 - **Serbian language optimization** for tourism content
-- **Multi-filter extraction** (up to 5 filters per query)
+- **Multi-filter extraction** from one query
 
 ### 3. Query Expansion
 - **Semantic expansion** of synonyms and regional terms
@@ -141,9 +141,9 @@ app/
 - **Morphological variants** handling
 
 ### 4. Weighted Filtering & Post-Processing
-- **Primary ChromaDB filter**: location (mandatory if present)
-- **Post-processing penalties**: seasonality (30%), price (20%), duration (variable)
-- **Priority hierarchy**: location > season > price > duration > category
+- **Destination filter**: if the query names a destination, the first search keeps only packages for that destination. If that search returns nothing, the chat endpoint searches again without filters (`backend/main.py`), so packages for other destinations can appear
+- **Weighted penalties** for the other filters when they do not match. Base weights: price 0.9, travel dates 0.8, duration 0.6, category 0.5, family friendly 0.3, transport 0.2 (`_calculate_weighted_score` in `backend/services/vector_service.py`). Near matches get a smaller penalty (`_get_filter_penalty`)
+- **Priority order**: destination > price > travel dates > duration > category > family friendly > transport
 
 ### 5. Conversational Memory
 - **Session-based context** retention
@@ -155,13 +155,13 @@ app/
 - **Anti-hallucination** prompting
 - **Structured responses** with suggested follow-ups
 
-## Performance Metrics
+## Test Results
 
-- **Response Time**: < 3 seconds
-- **Accuracy**: 90%+ for tourism queries
-- **Cost Efficiency**: < 0.4 EUR per 1000 queries
+- **Response time**: 10.2 seconds on average (6.4 to 12.7) in one recorded run of 20 queries (`backend/tests/token_consumption_results_20250622_095351.json`)
+- **Accuracy**: not measured
+- **Cost**: about 0.24 USD per 1000 queries in the same run. This is an estimate from text length, not from real token counts
 - **Database**: 112 document chunks, 34 PDF documents
-- **Languages**: Serbian (primary), basic English support
+- **Language**: Serbian
 
 ## API Endpoints
 
@@ -183,7 +183,7 @@ docker compose up -d
 # Stop the application
 docker compose down
 
-# Stop and remove volumes (deletes database)
+# Stop and remove named volumes (the database in ./chroma_db_new is a bind mount and is kept)
 docker compose down -v
 
 # View logs
@@ -202,7 +202,7 @@ docker compose build --no-cache
 **Solution**: Check that both containers are running with `docker compose ps`
 
 ### ChromaDB data not persisting between restarts
-**Solution**: Verify volumes are created with `docker volume ls`
+**Solution**: The database is stored in `./chroma_db_new` on the host (see `docker-compose.yml`). Check that this folder exists and is mounted
 
 ### Build error for Python packages
 **Solution**: Run rebuild without cache: `docker compose build --no-cache backend`
@@ -212,4 +212,4 @@ docker compose build --no-cache
 
 ---
 
-*Developed for RBT Hackathon 2025 | Enhanced RAG Architecture*
+*Developed for RBT Hackathon 2025*
