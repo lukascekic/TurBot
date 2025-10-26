@@ -10,8 +10,8 @@ services:
       - OPENAI_API_KEY=${OPENAI_API_KEY}
       - PYTHONUNBUFFERED=1
     volumes:
-      # Mount existing ChromaDB from backend folder (code uses parent.parent.parent which resolves to /)
-      - ./backend/chroma_db_new:/chroma_db_new
+      # Mount existing ChromaDB (code uses parent.parent.parent which resolves to /)
+      - ./chroma_db_new:/chroma_db_new
       # Mount uploads and conversation data
       - ./uploads:/app/uploads
       - ./backend/conversation_data:/app/conversation_data
