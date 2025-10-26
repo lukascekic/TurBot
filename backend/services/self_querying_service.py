@@ -156,7 +156,7 @@ class SelfQueryingService:
     async def parse_query_with_context(self, query: str, session_id: str) -> StructuredQuery:
         """Parse query with conversation context awareness"""
         try:
-            print(f"\n🔍 SELF-QUERYING WITH CONTEXT:")
+            print(f"\n SELF-QUERYING WITH CONTEXT:")
             print(f"   Original query: '{query}'")
             print(f"   Session ID: {session_id}")
             
@@ -171,7 +171,7 @@ class SelfQueryingService:
             # Enhance query with conversation context if available
             enhanced_query = query
             if conversation_context.get('recent_conversation') or conversation_context.get('active_entities'):
-                print(f"   🔧 ENHANCING QUERY WITH CONTEXT...")
+                print(f"    ENHANCING QUERY WITH CONTEXT...")
                 enhanced_query = await self._enhance_query_with_context(query, conversation_context)
                 print(f"   Enhanced query: '{enhanced_query}'")
             else:
@@ -183,7 +183,7 @@ class SelfQueryingService:
             # Merge context-derived filters
             context_filters = self._extract_filters_from_context(conversation_context)
             if context_filters:
-                print(f"   🔗 MERGING CONTEXT FILTERS:")
+                print(f"    MERGING CONTEXT FILTERS:")
                 print(f"      Query filters: {structured_query.filters}")
                 print(f"      Context filters: {context_filters}")
                 
@@ -193,7 +193,7 @@ class SelfQueryingService:
                 
                 print(f"      Merged filters: {merged_filters}")
             
-            print(f"   ✅ Context-aware structured query:")
+            print(f"    Context-aware structured query:")
             print(f"      Semantic query: '{structured_query.semantic_query}'")
             print(f"      Intent: {structured_query.intent}")
             print(f"      Filters: {structured_query.filters}")
@@ -202,8 +202,8 @@ class SelfQueryingService:
             return structured_query
             
         except Exception as e:
-            print(f"   ❌ ERROR in parse_query_with_context: {e}")
-            logger.error(f"❌ Error in parse_query_with_context: {e}")
+            print(f"    ERROR in parse_query_with_context: {e}")
+            logger.error(f" Error in parse_query_with_context: {e}")
             # Fallback to basic parsing
             return await self.parse_query(query)
 
@@ -269,7 +269,7 @@ POBOLJŠANI UPIT:"""
             return enhanced_query
             
         except Exception as e:
-            print(f"      ❌ Query enhancement failed: {e}")
+            print(f"       Query enhancement failed: {e}")
             logger.error(f"Query enhancement failed: {e}")
             return query  # Return original query on failure
 
@@ -316,7 +316,7 @@ POBOLJŠANI UPIT:"""
             return filters
             
         except Exception as e:
-            print(f"         ❌ Error extracting filters from context: {e}")
+            print(f"          Error extracting filters from context: {e}")
             logger.error(f"Error extracting filters from context: {e}")
             return {}
 

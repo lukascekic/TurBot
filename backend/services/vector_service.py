@@ -35,9 +35,9 @@ class VectorService:
             metadata={"description": "Tourism documents and arrangements"}
         )
         
-        logger.info(f"🗄️ Vector database initialized at {db_path}")
+        logger.info(f" Vector database initialized at {db_path}")
         current_count = len(self.collection.get()["ids"])
-        logger.info(f"📊 Current database contains {current_count} documents")
+        logger.info(f" Current database contains {current_count} documents")
     
     def create_embedding(self, text: str) -> List[float]:
         """Create embedding for text using OpenAI"""
@@ -53,30 +53,30 @@ class VectorService:
     def create_embeddings_batch(self, texts: List[str]) -> List[List[float]]:
         """Create embeddings for multiple texts in batch"""
         try:
-            logger.info(f"🔗 Creating embeddings for {len(texts)} texts...")
+            logger.info(f" Creating embeddings for {len(texts)} texts...")
             response = self.openai_client.embeddings.create(
                 model="text-embedding-3-small",
                 input=texts
             )
-            logger.info(f"✅ Successfully created {len(response.data)} embeddings")
+            logger.info(f" Successfully created {len(response.data)} embeddings")
             return [data.embedding for data in response.data]
         except Exception as e:
-            logger.error(f"❌ Error creating embeddings: {e}")
+            logger.error(f" Error creating embeddings: {e}")
             raise
     
     def add_documents(self, chunks: List[DocumentChunk]) -> bool:
         """Add document chunks to the vector database"""
         try:
             if not chunks:
-                logger.info("⚠️ No chunks to add")
+                logger.info(" No chunks to add")
                 return True
             
-            logger.info(f"💾 Adding {len(chunks)} chunks to vector database...")
+            logger.info(f" Adding {len(chunks)} chunks to vector database...")
             
             # Check for existing documents to handle duplicates
             existing_docs = self.collection.get()
             existing_ids = set(existing_docs["ids"])
-            logger.info(f"📋 Found {len(existing_ids)} existing document IDs in database")
+            logger.info(f" Found {len(existing_ids)} existing document IDs in database")
             
             # Filter out chunks that already exist
             new_chunks = []
@@ -84,14 +84,14 @@ class VectorService:
             for chunk in chunks:
                 if chunk.id in existing_ids:
                     duplicate_count += 1
-                    logger.info(f"🔄 Skipping duplicate chunk: {chunk.id}")
+                    logger.info(f" Skipping duplicate chunk: {chunk.id}")
                 else:
                     new_chunks.append(chunk)
             
-            logger.info(f"📊 Processing: {len(new_chunks)} new chunks, {duplicate_count} duplicates skipped")
+            logger.info(f" Processing: {len(new_chunks)} new chunks, {duplicate_count} duplicates skipped")
             
             if not new_chunks:
-                logger.info("✅ All chunks already exist in database")
+                logger.info(" All chunks already exist in database")
                 return True
             
             # Extract texts for embedding
@@ -112,7 +112,7 @@ class VectorService:
                 
                 # Convert metadata to dict, handling None values
                 metadata_dict = chunk.metadata.model_dump()
-                logger.info(f"📝 Chunk {i+1} metadata: source_file={metadata_dict.get('source_file')}, destination={metadata_dict.get('destination')}")
+                logger.info(f" Chunk {i+1} metadata: source_file={metadata_dict.get('source_file')}, destination={metadata_dict.get('destination')}")
                 
                 # ChromaDB doesn't handle None values well, so convert to empty strings
                 # Special handling for page_number which should be int or None
@@ -126,7 +126,7 @@ class VectorService:
                 chunk_embeddings.append(embeddings[i])
             
             # Add to ChromaDB collection
-            logger.info(f"💾 Saving {len(ids)} chunks to ChromaDB...")
+            logger.info(f" Saving {len(ids)} chunks to ChromaDB...")
             self.collection.add(
                 ids=ids,
                 documents=documents,
@@ -136,12 +136,12 @@ class VectorService:
             
             # Verify addition
             new_count = len(self.collection.get()["ids"])
-            logger.info(f"✅ Successfully added chunks. Database now contains {new_count} total documents")
+            logger.info(f" Successfully added chunks. Database now contains {new_count} total documents")
             
             return True
             
         except Exception as e:
-            logger.error(f"❌ Error adding documents to vector database: {e}")
+            logger.error(f" Error adding documents to vector database: {e}")
             import traceback
             traceback.print_exc()
             return False
@@ -190,32 +190,32 @@ class VectorService:
                                 # Always use "destination" in ChromaDB query (new schema)
                                 primary_filter = {"destination": normalized_value}
                                 search_params["where"] = primary_filter
-                                logger.info(f"🎯 Using LOCATION filter: destination={normalized_value}")
+                                logger.info(f" Using LOCATION filter: destination={normalized_value}")
                             elif filter_key == "travel_month":
                                 # Use travel_month for seasonal queries
                                 primary_filter = {"travel_month": str(value).lower()}
                                 search_params["where"] = primary_filter
-                                logger.info(f"🗓️ Using SEASONAL filter: travel_month={value}")
+                                logger.info(f" Using SEASONAL filter: travel_month={value}")
                             elif filter_key == "season":
                                 # Use season as fallback for travel_month
                                 primary_filter = {"seasonal": str(value).lower()}
                                 search_params["where"] = primary_filter
-                                logger.info(f"🌸 Using SEASON filter: seasonal={value}")
+                                logger.info(f" Using SEASON filter: seasonal={value}")
                             elif filter_key == "category":
                                 # Use category for type-specific queries
                                 primary_filter = {"category": str(value).lower()}
                                 search_params["where"] = primary_filter
-                                logger.info(f"🏷️ Using CATEGORY filter: category={value}")
+                                logger.info(f" Using CATEGORY filter: category={value}")
                             elif filter_key == "price_range":
                                 # Use price_range for budget queries
                                 primary_filter = {"price_range": str(value).lower()}
                                 search_params["where"] = primary_filter
-                                logger.info(f"💰 Using PRICE filter: price_range={value}")
+                                logger.info(f" Using PRICE filter: price_range={value}")
                             else:
                                 # Generic filter handling
                                 primary_filter = {filter_key: str(value)}
                                 search_params["where"] = primary_filter
-                                logger.info(f"🔧 Using GENERIC filter: {filter_key}={value}")
+                                logger.info(f" Using GENERIC filter: {filter_key}={value}")
                             break  # Use only ONE filter to avoid ChromaDB limitations
             
             # Execute ChromaDB query
@@ -545,15 +545,15 @@ class VectorService:
                     filter_normalized = all_variants.get(str(filter_value).lower().strip(), str(filter_value).lower().strip())
                     metadata_normalized = all_variants.get(str(metadata_value).lower().strip(), str(metadata_value).lower().strip())
                     
-                    print(f"   🗓️ TRAVEL_MONTH filter debug:")
+                    print(f"    TRAVEL_MONTH filter debug:")
                     print(f"      Filter value: '{filter_value}' -> normalized: '{filter_normalized}'")
                     print(f"      Metadata value: '{metadata_value}' -> normalized: '{metadata_normalized}'")
                     
                     if filter_normalized != metadata_normalized:
-                        print(f"      ❌ Month mismatch: '{filter_normalized}' != '{metadata_normalized}'")
+                        print(f"       Month mismatch: '{filter_normalized}' != '{metadata_normalized}'")
                         return False
                     else:
-                        print(f"      ✅ Month match: '{filter_normalized}' == '{metadata_normalized}'")
+                        print(f"       Month match: '{filter_normalized}' == '{metadata_normalized}'")
                         
             else:
                 # For other filters, check exact match

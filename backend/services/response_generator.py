@@ -84,14 +84,14 @@ class ResponseGenerator:
     ) -> ResponseData:
         """Generate response using RAG results with conversation context"""
         try:
-            print(f"\n🤖 RESPONSE GENERATOR:")
+            print(f"\n RESPONSE GENERATOR:")
             print(f"   Number of search results: {len(search_results)}")
             print(f"   Structured query: {structured_query.semantic_query if hasattr(structured_query, 'semantic_query') else 'N/A'}")
             print(f"   Query intent: {structured_query.intent if hasattr(structured_query, 'intent') else 'N/A'}")
             
             # Check if conversation context is provided
             if conversation_context:
-                print(f"   🧠 CONVERSATION CONTEXT RECEIVED:")
+                print(f"    CONVERSATION CONTEXT RECEIVED:")
                 print(f"      Session ID: {conversation_context.get('session_id', 'N/A')}")
                 print(f"      Total messages: {conversation_context.get('total_messages', 0)}")
                 print(f"      Recent conversation: {len(conversation_context.get('recent_conversation', []))} messages")
@@ -105,20 +105,20 @@ class ResponseGenerator:
                     for i, msg in enumerate(recent_conv):
                         print(f"      {i+1}. {msg['role']}: {msg['content'][:60]}...")
                 else:
-                    print(f"   ⚠️  No recent conversation in context!")
+                    print(f"     No recent conversation in context!")
             else:
-                print(f"   ⚠️  NO CONVERSATION CONTEXT PROVIDED!")
+                print(f"     NO CONVERSATION CONTEXT PROVIDED!")
             
             # Check if we need detailed content for this query
             needs_detailed = self._needs_detailed_content(structured_query.semantic_query)
             print(f"   Needs detailed content: {needs_detailed}")
             
             if needs_detailed:
-                print(f"   🔍 GENERATING DETAILED RESPONSE...")
+                print(f"    GENERATING DETAILED RESPONSE...")
                 return await self._generate_detailed_response(search_results, structured_query, conversation_context)
             
             # Standard response generation
-            print(f"   📝 GENERATING STANDARD RESPONSE...")
+            print(f"    GENERATING STANDARD RESPONSE...")
             
             if not search_results:
                 return self._generate_no_results_response(structured_query, conversation_context)
@@ -146,7 +146,7 @@ class ResponseGenerator:
             # Build conversation-aware prompt
             conversation_prompt = ""
             if conversation_context and conversation_context.get('recent_conversation'):
-                print(f"   🧠 BUILDING CONVERSATION-AWARE PROMPT...")
+                print(f"    BUILDING CONVERSATION-AWARE PROMPT...")
                 conversation_prompt = "\n--- RECENT CONVERSATION HISTORY ---\n"
                 for msg in conversation_context['recent_conversation']:
                     role = "Korisnik" if msg['role'] == 'user' else "TurBot"
@@ -182,8 +182,8 @@ INSTRUKCIJE:
             
             # Calculate estimated token usage
             estimated_input_tokens = len(system_prompt) // 4  # Rough estimate: 4 chars = 1 token
-            print(f"   💰 Estimated input tokens: ~{estimated_input_tokens}")
-            print(f"   💰 Estimated cost: ~${estimated_input_tokens * 0.000150:.6f}")
+            print(f"    Estimated input tokens: ~{estimated_input_tokens}")
+            print(f"    Estimated cost: ~${estimated_input_tokens * 0.000150:.6f}")
             print(f"   Sending to OpenAI GPT-4o-mini...")
             
             response = await self.client.chat.completions.create(
@@ -215,15 +215,15 @@ INSTRUKCIJE:
                     "response_type": "standard"
                 }
                 
-                print(f"   ✅ OpenAI response received: {len(generated_response)} characters")
-                print(f"   💰 ACTUAL TOKEN USAGE:")
+                print(f"    OpenAI response received: {len(generated_response)} characters")
+                print(f"    ACTUAL TOKEN USAGE:")
                 print(f"      Input tokens: {input_tokens}")
                 print(f"      Output tokens: {output_tokens}")
                 print(f"      Total tokens: {total_tokens}")
                 print(f"      Total cost: ${total_cost:.6f}")
             else:
-                print(f"   ✅ OpenAI response received: {len(generated_response)} characters")
-                print(f"   ⚠️  Token usage info not available")
+                print(f"    OpenAI response received: {len(generated_response)} characters")
+                print(f"     Token usage info not available")
             
             # Generate suggested questions based on context and search results
             suggested_questions = self._generate_suggested_questions(search_results, structured_query, conversation_context)
@@ -249,8 +249,8 @@ INSTRUKCIJE:
             )
             
         except Exception as e:
-            print(f"   ❌ ERROR in response generation: {e}")
-            logger.error(f"❌ Response generation failed: {e}")
+            print(f"    ERROR in response generation: {e}")
+            logger.error(f" Response generation failed: {e}")
             return ResponseData(
                 response="Izvinjavam se, došlo je do greške pri generisanju odgovora. Molim pokušajte ponovo.",
                 sources=[],
@@ -281,7 +281,7 @@ INSTRUKCIJE:
         found_keywords = [keyword for keyword in detail_keywords if keyword in query_lower]
         needs_detailed = len(found_keywords) > 0
         
-        print(f"   🔍 DETAILED CONTENT CHECK:")
+        print(f"    DETAILED CONTENT CHECK:")
         print(f"      Query: '{query}'")
         print(f"      Found keywords: {found_keywords}")
         print(f"      Needs detailed: {needs_detailed}")
@@ -326,7 +326,7 @@ INSTRUKCIJE:
         Generate response using detailed document content - enhanced fallback for price/detail queries
         """
         try:
-            print(f"   🔍 GENERATING DETAILED RESPONSE...")
+            print(f"    GENERATING DETAILED RESPONSE...")
             print(f"      Using {len(search_results)} search results")
             print(f"      Query: '{structured_query.semantic_query}'")
             
@@ -413,7 +413,7 @@ STIL: Profesionalan, informativan, sa svim detaljima iz dokumenata
 ODGOVOR:"""
 
             print(f"      Prompt length: {len(prompt)} characters")
-            print(f"      💰 Estimated tokens: ~{len(prompt) // 4}")
+            print(f"       Estimated tokens: ~{len(prompt) // 4}")
             print(f"      Sending detailed request to OpenAI...")
 
             response = await self.client.chat.completions.create(
@@ -445,13 +445,13 @@ ODGOVOR:"""
                     "response_type": "detailed"
                 }
                 
-                print(f"      ✅ Detailed response generated: {len(ai_response)} characters")
-                print(f"      💰 DETAILED RESPONSE TOKEN USAGE:")
+                print(f"       Detailed response generated: {len(ai_response)} characters")
+                print(f"       DETAILED RESPONSE TOKEN USAGE:")
                 print(f"         Input tokens: {input_tokens}")
                 print(f"         Output tokens: {output_tokens}")
                 print(f"         Total cost: ${total_cost:.6f}")
             else:
-                print(f"      ✅ Detailed response generated: {len(ai_response)} characters")
+                print(f"       Detailed response generated: {len(ai_response)} characters")
 
             # Generate enhanced suggested questions based on detailed content
             suggested_questions = self._generate_detailed_suggested_questions(search_results, structured_query)
@@ -459,7 +459,7 @@ ODGOVOR:"""
             # Extract structured data from detailed content
             structured_data = self._extract_detailed_structured_data(search_results)
 
-            print(f"      🎯 Detailed response completed with high confidence (0.95)")
+            print(f"       Detailed response completed with high confidence (0.95)")
 
             return ResponseData(
                 response=ai_response,
@@ -471,7 +471,7 @@ ODGOVOR:"""
             )
             
         except Exception as e:
-            print(f"      ❌ ERROR in detailed response generation: {e}")
+            print(f"       ERROR in detailed response generation: {e}")
             logger.error(f"Error generating detailed response: {e}")
             # Fallback to standard response
             return ResponseData(
@@ -594,7 +594,7 @@ PRONAĐENI REZULTATI:
 
 KRITIČNO - UVEK PRIKAŽI PRONAĐENE REZULTATE:
 - Ako ima rezultata - OBAVEZNO ih pomeni čak i ako se ne poklapaju svi kriterijumi
-- Objasni šta se poklapa a šta ne (lokacija ✓, datum ✗, cena ✓)
+- Objasni šta se poklapa a šta ne (lokacija , datum , cena )
 - Daj konkretne opcije sa detaljima (naziv, cena, datum)
 
 PRISTUP:
@@ -644,7 +644,7 @@ ODGOVOR:
             
             # Add source attribution if not already present
             if not any(word in natural_response.lower() for word in ["prema", "iz", "dokument", "aranžman"]):
-                natural_response += f"\n\n📋 Informacije su pronađene u {len(search_results)} dokumenata naše baze."
+                natural_response += f"\n\n Informacije su pronađene u {len(search_results)} dokumenata naše baze."
             
             return natural_response
             

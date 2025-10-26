@@ -1,6 +1,7 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
+import json
 import os
 from dotenv import load_dotenv
 import logging
@@ -82,7 +83,7 @@ app = FastAPI(
 )
 
 # Configure CORS
-allowed_origins = eval(os.getenv("ALLOWED_ORIGINS", '["http://localhost:3000"]'))
+allowed_origins = json.loads(os.getenv("ALLOWED_ORIGINS", '["http://localhost:3000"]'))
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allowed_origins,
@@ -119,7 +120,7 @@ async def enhanced_chat(chat_message: ChatMessage):
         session_id = chat_message.session_id or f"session_{int(datetime.now().timestamp())}"
         
         
-        logger.info(f"🎯 Processing chat message: '{user_message}' [Session: {session_id[:8]}]")
+        logger.info(f" Processing chat message: '{user_message}' [Session: {session_id[:8]}]")
         
         async def enhanced_rag_with_memory_pipeline():
             """Complete Enhanced RAG pipeline with conversation memory"""
@@ -193,7 +194,7 @@ async def enhanced_chat(chat_message: ChatMessage):
                     for i, msg in enumerate(recent_conv):
                         print(f"      {i+1}. {msg['role']}: {msg['content'][:80]}...")
                 else:
-                    print(f"   ⚠️  NO RECENT CONVERSATION FOUND!")
+                    print(f"     NO RECENT CONVERSATION FOUND!")
                 
                 response_data = await response_generator.generate_response(
                     search_results=search_results_dict,
@@ -214,8 +215,8 @@ async def enhanced_chat(chat_message: ChatMessage):
                 return response_data, conversation_context
                 
             except Exception as e:
-                print(f"❌ ENHANCED RAG PIPELINE FAILED: {e}")
-                logger.error(f"❌ Enhanced RAG with Memory pipeline failed: {e}")
+                print(f" ENHANCED RAG PIPELINE FAILED: {e}")
+                logger.error(f" Enhanced RAG with Memory pipeline failed: {e}")
                 # Return fallback response
                 from services.response_generator import ResponseData
                 return ResponseData(
@@ -234,7 +235,7 @@ async def enhanced_chat(chat_message: ChatMessage):
         response_data, conversation_context = await enhanced_rag_with_memory_pipeline()
         
         # Get current active entities for frontend display
-        print("\n📊 GATHERING SESSION STATISTICS...")
+        print("\n GATHERING SESSION STATISTICS...")
         session_stats = await conversation_memory_service.get_session_stats(session_id)
         current_context = await conversation_memory_service.get_conversation_context(session_id)
         
@@ -258,14 +259,14 @@ async def enhanced_chat(chat_message: ChatMessage):
             token_usage=response_data.token_usage
         )
         
-        print(f"\n🎉 CHAT RESPONSE GENERATED:")
+        print(f"\n CHAT RESPONSE GENERATED:")
         print(f"   Response length: {len(chat_response.response)} characters")
         print(f"   Sources: {len(chat_response.sources)}")
         print(f"   Suggested questions: {len(chat_response.suggested_questions)}")
         print(f"   Session ID: {chat_response.session_id}")
         print(f"   Confidence: {chat_response.confidence:.2f}")
         
-        logger.info(f"🎉 Chat response with memory generated successfully (confidence: {response_data.confidence:.2f})")
+        logger.info(f" Chat response with memory generated successfully (confidence: {response_data.confidence:.2f})")
         return chat_response
         
     except HTTPException:
@@ -295,7 +296,7 @@ async def enhanced_chat_stream(chat_message: ChatMessage):
         
         session_id = chat_message.session_id or f"session_{int(datetime.now().timestamp())}"
         
-        logger.info(f"🎬 Enhanced RAG streaming: '{user_message}' [Session: {session_id[:8]}]")
+        logger.info(f" Enhanced RAG streaming: '{user_message}' [Session: {session_id[:8]}]")
 
         async def enhanced_rag_stream_generator():
             """Enhanced RAG pipeline with streaming response and conversation memory"""
@@ -632,7 +633,7 @@ if __name__ == "__main__":
     
     host = os.getenv("API_HOST", "0.0.0.0")
     port = int(os.getenv("API_PORT", 8000))
-    debug = os.getenv("DEBUG", "True").lower() == "true"
+    debug = os.getenv("DEBUG", "False").lower() == "true"
     
     uvicorn.run(
         "main:app",

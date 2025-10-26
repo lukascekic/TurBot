@@ -34,7 +34,7 @@ class ConversationMemoryService:
         # In-memory cache for active sessions
         self.active_sessions_cache: Dict[str, ConversationContext] = {}
         
-        logger.info("✅ ConversationMemoryService initialized with hybrid approach")
+        logger.info(" ConversationMemoryService initialized with hybrid approach")
     
     # === CORE MESSAGE MANAGEMENT ===
     
@@ -44,7 +44,7 @@ class ConversationMemoryService:
                           confidence: Optional[float] = None) -> str:
         """Save a message to conversation history with hybrid storage"""
         try:
-            print(f"\n📝 SAVING MESSAGE TO MEMORY:")
+            print(f"\n SAVING MESSAGE TO MEMORY:")
             print(f"   Session ID: {session_id}")
             print(f"   Role: {role.value}")
             print(f"   Content: {content[:100]}...")
@@ -89,22 +89,22 @@ class ConversationMemoryService:
             await self._save_context_to_file(context)
             self.active_sessions_cache[session_id] = context
             
-            print(f"   ✅ Message saved successfully!")
+            print(f"    Message saved successfully!")
             print(f"   New total messages: {context.total_messages}")
             print(f"   Recent messages count: {len(context.recent_messages)}")
             
-            logger.info(f"💾 Message saved: {role} message in session {session_id[:8]}")
+            logger.info(f" Message saved: {role} message in session {session_id[:8]}")
             return message_id
             
         except Exception as e:
-            print(f"   ❌ ERROR saving message: {e}")
-            logger.error(f"❌ Failed to save message: {e}")
+            print(f"    ERROR saving message: {e}")
+            logger.error(f" Failed to save message: {e}")
             raise
     
     async def get_conversation_context(self, session_id: str) -> ConversationContext:
         """Get complete conversation context with hybrid approach"""
         try:
-            print(f"\n🔍 GETTING CONVERSATION CONTEXT:")
+            print(f"\n GETTING CONVERSATION CONTEXT:")
             print(f"   Session ID: {session_id}")
             
             # Check cache first
@@ -112,7 +112,7 @@ class ConversationMemoryService:
                 cached_context = self.active_sessions_cache[session_id]
                 # Check if cache is recent (< 1 hour)
                 if (datetime.now() - cached_context.last_updated).seconds < 3600:
-                    print(f"   ✅ Found in cache - {len(cached_context.recent_messages)} recent messages")
+                    print(f"    Found in cache - {len(cached_context.recent_messages)} recent messages")
                     print(f"   Cache active entities: {cached_context.active_entities}")
                     return cached_context
                 else:
@@ -123,12 +123,12 @@ class ConversationMemoryService:
             print(f"   Looking for file: {context_file}")
             
             if context_file.exists():
-                print(f"   📁 Context file exists, loading...")
+                print(f"    Context file exists, loading...")
                 with open(context_file, 'r', encoding='utf-8') as f:
                     context_data = json.load(f)
                 context = ConversationContext(**context_data)
                 
-                print(f"   ✅ Loaded from file:")
+                print(f"    Loaded from file:")
                 print(f"      Total messages: {context.total_messages}")
                 print(f"      Recent messages: {len(context.recent_messages)}")
                 print(f"      Historical entities: {len(context.historical_entities)}")
@@ -151,12 +151,12 @@ class ConversationMemoryService:
                 
                 await self._save_context_to_file(context)
                 self.active_sessions_cache[session_id] = context
-                print(f"   ✅ New context created and saved")
+                print(f"    New context created and saved")
                 return context
                 
         except Exception as e:
-            print(f"   ❌ ERROR getting context: {e}")
-            logger.error(f"❌ Failed to get conversation context: {e}")
+            print(f"    ERROR getting context: {e}")
+            logger.error(f" Failed to get conversation context: {e}")
             # Return empty context as fallback
             return ConversationContext(
                 session_id=session_id,
@@ -172,7 +172,7 @@ class ConversationMemoryService:
     async def build_hybrid_context_for_query(self, session_id: str) -> Dict[str, Any]:
         """Build optimized context for LLM query enhancement"""
         try:
-            print(f"\n🏗️ BUILDING HYBRID CONTEXT FOR QUERY:")
+            print(f"\n BUILDING HYBRID CONTEXT FOR QUERY:")
             print(f"   Session ID: {session_id}")
             
             context = await self.get_conversation_context(session_id)
@@ -216,7 +216,7 @@ class ConversationMemoryService:
                 "conversation_summary": context.conversation_summary
             }
             
-            print(f"   ✅ Hybrid context built:")
+            print(f"    Hybrid context built:")
             print(f"      Recent conversation: {len(recent_context)} messages")
             print(f"      Historical preferences: {len(historical_context)} entities")
             print(f"      Active entities: {len(active_context)} entities")
@@ -225,8 +225,8 @@ class ConversationMemoryService:
             return hybrid_context
             
         except Exception as e:
-            print(f"   ❌ ERROR building hybrid context: {e}")
-            logger.error(f"❌ Failed to build hybrid context: {e}")
+            print(f"    ERROR building hybrid context: {e}")
+            logger.error(f" Failed to build hybrid context: {e}")
             return {"session_id": session_id, "recent_conversation": [], "historical_preferences": {}, "active_entities": {}}
     
     # === ENTITY MANAGEMENT ===
@@ -252,10 +252,10 @@ class ConversationMemoryService:
             await self._save_context_to_file(context)
             self.active_sessions_cache[session_id] = context
             
-            logger.info(f"🎯 Updated active entities for session {session_id[:8]}: {list(new_entities.keys())}")
+            logger.info(f" Updated active entities for session {session_id[:8]}: {list(new_entities.keys())}")
             
         except Exception as e:
-            logger.error(f"❌ Failed to update active entities: {e}")
+            logger.error(f" Failed to update active entities: {e}")
     
     async def _archive_message_to_entities(self, message: ConversationMessage, context: ConversationContext) -> None:
         """Archive old message to historical entities"""
@@ -287,10 +287,10 @@ class ConversationMemoryService:
                             source_messages=[message.message_id]
                         )
             
-            logger.info(f"📚 Archived message to historical entities: {message.message_id}")
+            logger.info(f" Archived message to historical entities: {message.message_id}")
             
         except Exception as e:
-            logger.error(f"❌ Failed to archive message to entities: {e}")
+            logger.error(f" Failed to archive message to entities: {e}")
     
     # === FILE I/O OPERATIONS ===
     
@@ -313,7 +313,7 @@ class ConversationMemoryService:
                 json.dump(context_dict, f, ensure_ascii=False, indent=2, default=serialize_datetime)
             
         except Exception as e:
-            logger.error(f"❌ Failed to save context to file: {e}")
+            logger.error(f" Failed to save context to file: {e}")
     
     # === CLEANUP AND MAINTENANCE ===
     
@@ -339,11 +339,11 @@ class ConversationMemoryService:
                 except Exception as e:
                     logger.warning(f"Failed to process {context_file}: {e}")
             
-            logger.info(f"🧹 Cleaned up {cleaned_count} old sessions")
+            logger.info(f" Cleaned up {cleaned_count} old sessions")
             return cleaned_count
             
         except Exception as e:
-            logger.error(f"❌ Failed to cleanup old sessions: {e}")
+            logger.error(f" Failed to cleanup old sessions: {e}")
             return 0
     
     # === UTILITY METHODS ===
@@ -364,7 +364,7 @@ class ConversationMemoryService:
             }
             
         except Exception as e:
-            logger.error(f"❌ Failed to get session stats: {e}")
+            logger.error(f" Failed to get session stats: {e}")
             return {"error": str(e)}
     
     async def reset_session_context(self, session_id: str) -> bool:
@@ -379,9 +379,9 @@ class ConversationMemoryService:
             if context_file.exists():
                 context_file.unlink()
             
-            logger.info(f"🔄 Reset context for session {session_id}")
+            logger.info(f" Reset context for session {session_id}")
             return True
             
         except Exception as e:
-            logger.error(f"❌ Failed to reset session context: {e}")
+            logger.error(f" Failed to reset session context: {e}")
             return False 

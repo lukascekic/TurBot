@@ -21,7 +21,7 @@ class DocumentService:
     """Service for managing document upload, processing, and search"""
     
     def __init__(self):
-        logger.info("🚀 Initializing DocumentService...")
+        logger.info(" Initializing DocumentService...")
         
         # Initialize OpenAI client for enhanced metadata
         openai_client = AsyncOpenAI(api_key=os.getenv("OPENAI_API_KEY"))
@@ -34,29 +34,29 @@ class DocumentService:
         self.uploads_dir = Path("./uploads")
         self.uploads_dir.mkdir(exist_ok=True)
         
-        logger.info("✅ DocumentService initialized successfully")
+        logger.info(" DocumentService initialized successfully")
     
     def process_and_store_pdf(self, file_path: str) -> ProcessedDocument:
         """Process a PDF file and store chunks in vector database"""
-        logger.info(f"📁 Starting processing for: {file_path}")
+        logger.info(f" Starting processing for: {file_path}")
         
         # Process PDF into chunks
         processed_doc = self.pdf_processor.process_pdf(file_path)
-        logger.info(f"📊 PDF processing result: {processed_doc.processing_status}, {processed_doc.total_chunks} chunks")
+        logger.info(f" PDF processing result: {processed_doc.processing_status}, {processed_doc.total_chunks} chunks")
         
         if processed_doc.processing_status == "success" and processed_doc.chunks:
-            logger.info(f"💾 Storing {len(processed_doc.chunks)} chunks in vector database...")
+            logger.info(f" Storing {len(processed_doc.chunks)} chunks in vector database...")
             
             # Store chunks in vector database
             success = self.vector_service.add_documents(processed_doc.chunks)
-            logger.info(f"💾 Vector storage result: {'✅ Success' if success else '❌ Failed'}")
+            logger.info(f" Vector storage result: {' Success' if success else ' Failed'}")
             
             if not success:
                 processed_doc.processing_status = "error"
                 processed_doc.error_message = "Failed to store chunks in vector database"
-                logger.error(f"❌ Failed to store chunks for {file_path}")
+                logger.error(f" Failed to store chunks for {file_path}")
         else:
-            logger.warning(f"⚠️ PDF processing failed or no chunks created for {file_path}")
+            logger.warning(f" PDF processing failed or no chunks created for {file_path}")
         
         return processed_doc
     
@@ -91,31 +91,31 @@ class DocumentService:
     
     def process_documents_directory(self, directory_path: str) -> List[ProcessedDocument]:
         """Process all PDF files in a directory"""
-        logger.info(f"📂 Starting bulk processing of directory: {directory_path}")
+        logger.info(f" Starting bulk processing of directory: {directory_path}")
         results = []
         directory = Path(directory_path)
         
         if not directory.exists():
-            logger.error(f"❌ Directory does not exist: {directory_path}")
+            logger.error(f" Directory does not exist: {directory_path}")
             return results
         
         # Find all PDF files
         pdf_files = list(directory.glob("**/*.pdf"))
-        logger.info(f"📋 Found {len(pdf_files)} PDF files to process")
+        logger.info(f" Found {len(pdf_files)} PDF files to process")
         
         for i, pdf_file in enumerate(pdf_files, 1):
-            logger.info(f"🔄 Processing file {i}/{len(pdf_files)}: {pdf_file.name}")
+            logger.info(f" Processing file {i}/{len(pdf_files)}: {pdf_file.name}")
             processed_doc = self.process_and_store_pdf(str(pdf_file))
             results.append(processed_doc)
             
             if processed_doc.processing_status == "success":
-                logger.info(f"✅ Successfully processed {pdf_file.name}")
+                logger.info(f" Successfully processed {pdf_file.name}")
             else:
-                logger.error(f"❌ Failed to process {pdf_file.name}: {processed_doc.error_message}")
+                logger.error(f" Failed to process {pdf_file.name}: {processed_doc.error_message}")
         
         # Summary
         successful = len([r for r in results if r.processing_status == 'success'])
-        logger.info(f"🎉 Bulk processing complete: {successful}/{len(results)} files processed successfully")
+        logger.info(f" Bulk processing complete: {successful}/{len(results)} files processed successfully")
         
         return results
     

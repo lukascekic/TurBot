@@ -27,7 +27,7 @@ class PDFProcessor:
         """Process a PDF file and return structured document data"""
         try:
             filename = Path(file_path).name
-            logger.info(f"🔄 Processing PDF: {filename}")
+            logger.info(f" Processing PDF: {filename}")
             chunks = []
             
             with pdfplumber.open(file_path) as pdf:
@@ -46,24 +46,24 @@ class PDFProcessor:
                             table_text = self._format_table(table)
                             full_text += f"\n\nTabela:\n{table_text}\n"
             
-            logger.info(f"📄 Extracted {len(full_text)} characters from {filename}")
+            logger.info(f" Extracted {len(full_text)} characters from {filename}")
             
             # Create chunks from the extracted text
             text_chunks = self._create_chunks(full_text)
-            logger.info(f"📊 Created {len(text_chunks)} chunks from {filename}")
+            logger.info(f" Created {len(text_chunks)} chunks from {filename}")
             
             # Process each chunk with enhanced metadata
             for i, chunk_text in enumerate(text_chunks):
-                logger.info(f"🧠 Processing chunk {i+1}/{len(text_chunks)} for {filename}")
+                logger.info(f" Processing chunk {i+1}/{len(text_chunks)} for {filename}")
                 
                 if self.metadata_service:
                     # Use enhanced metadata service (async)
-                    logger.info(f"🤖 Calling GPT-4o-mini for metadata extraction...")
+                    logger.info(f" Calling GPT-4o-mini for metadata extraction...")
                     metadata = asyncio.run(self.metadata_service.enhance_document_metadata(chunk_text, filename))
-                    logger.info(f"✅ GPT-4o-mini response: destination={metadata.destination}, category={metadata.category}")
+                    logger.info(f" GPT-4o-mini response: destination={metadata.destination}, category={metadata.category}")
                 else:
                     # Fallback to basic metadata extraction
-                    logger.info(f"📝 Using fallback metadata extraction...")
+                    logger.info(f" Using fallback metadata extraction...")
                     metadata = self._extract_metadata_fallback(chunk_text, filename)
                 
                 chunk = DocumentChunk(
@@ -73,9 +73,9 @@ class PDFProcessor:
                     created_at=datetime.now()
                 )
                 chunks.append(chunk)
-                logger.info(f"✅ Created chunk {chunk.id} with source_file={metadata.source_file}")
+                logger.info(f" Created chunk {chunk.id} with source_file={metadata.source_file}")
             
-            logger.info(f"🎉 Successfully processed {filename}: {len(chunks)} chunks created")
+            logger.info(f" Successfully processed {filename}: {len(chunks)} chunks created")
             return ProcessedDocument(
                 filename=filename,
                 chunks=chunks,
@@ -85,7 +85,7 @@ class PDFProcessor:
             )
             
         except Exception as e:
-            logger.error(f"❌ Error processing {filename}: {e}")
+            logger.error(f" Error processing {filename}: {e}")
             return ProcessedDocument(
                 filename=Path(file_path).name,
                 chunks=[],

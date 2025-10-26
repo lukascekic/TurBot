@@ -38,7 +38,7 @@ class ContextAwareEnhancer:
             r'\b(ranije|prošli put|spomenuo)\b'
         ]
         
-        logger.info("✅ ContextAwareEnhancer initialized")
+        logger.info(" ContextAwareEnhancer initialized")
     
     async def enhance_query_with_context(self, query: str, session_id: str) -> ContextEnhancementResult:
         """
@@ -91,7 +91,7 @@ class ContextAwareEnhancer:
             )
             
         except Exception as e:
-            logger.error(f"❌ Context enhancement failed: {e}")
+            logger.error(f" Context enhancement failed: {e}")
             # Return minimal enhancement
             return ContextEnhancementResult(
                 original_query=query,
@@ -171,11 +171,11 @@ class ContextAwareEnhancer:
             if len(enhanced_query) > len(query) * 3:  # Too verbose
                 enhanced_query = enhanced_query[:len(query) * 2]  # Truncate
             
-            logger.info(f"🔄 Enhanced query: '{query}' → '{enhanced_query}'")
+            logger.info(f" Enhanced query: '{query}' → '{enhanced_query}'")
             return enhanced_query
             
         except Exception as e:
-            logger.error(f"❌ LLM enhancement failed: {e}")
+            logger.error(f" LLM enhancement failed: {e}")
             return await self._enhance_with_active_entities(query, context_data.get("active_entities", {}))
     
     async def _enhance_with_active_entities(self, query: str, active_entities: Dict[str, Any]) -> str:
@@ -199,7 +199,7 @@ class ContextAwareEnhancer:
             return enhanced_query
             
         except Exception as e:
-            logger.error(f"❌ Simple enhancement failed: {e}")
+            logger.error(f" Simple enhancement failed: {e}")
             return query
     
     def _build_context_prompt(self, query: str, context_data: Dict[str, Any]) -> str:
@@ -271,11 +271,11 @@ Poboljšana poruka:""")
                                 implicit_filters["price_max"] = int(price_match.group(1))
                                 break
             
-            logger.info(f"🎯 Extracted implicit filters: {implicit_filters}")
+            logger.info(f" Extracted implicit filters: {implicit_filters}")
             return implicit_filters
             
         except Exception as e:
-            logger.error(f"❌ Failed to extract implicit filters: {e}")
+            logger.error(f" Failed to extract implicit filters: {e}")
             return {}
     
     async def _detect_context_switch(self, query: str, context_data: Dict[str, Any]) -> bool:
@@ -293,7 +293,7 @@ Poboljšana poruka:""")
             
             for pattern in switch_indicators:
                 if re.search(pattern, query_lower):
-                    logger.info("🔄 Context switch detected: explicit indicator")
+                    logger.info(" Context switch detected: explicit indicator")
                     return True
             
             # Destination switch detection
@@ -303,13 +303,13 @@ Poboljšana poruka:""")
                 destinations = ["rim", "pariz", "grčka", "turska", "amsterdam", "madrid", "maroko"]
                 for dest in destinations:
                     if dest in query_lower and dest.lower() != current_destination.lower():
-                        logger.info(f"🔄 Context switch detected: destination change {current_destination} → {dest}")
+                        logger.info(f" Context switch detected: destination change {current_destination} → {dest}")
                         return True
             
             return False
             
         except Exception as e:
-            logger.error(f"❌ Context switch detection failed: {e}")
+            logger.error(f" Context switch detection failed: {e}")
             return False
     
     async def _handle_context_switch(self, implicit_filters: Dict[str, Any], query: str) -> Dict[str, Any]:
@@ -329,7 +329,7 @@ Poboljšana poruka:""")
                 persistent_filters["destination"] = dest.title()
                 break
         
-        logger.info(f"🔄 Context switch handled: kept {list(persistent_filters.keys())}")
+        logger.info(f" Context switch handled: kept {list(persistent_filters.keys())}")
         return persistent_filters
     
     def _classify_query_type(self, query: str) -> str:

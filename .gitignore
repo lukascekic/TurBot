@@ -81,4 +81,7 @@ ehthumbs.db
 Desktop.ini
 
 # Internal files and debugging artifacts
-other/ 
+other/
+
+# Session data
+backend/conversation_data/

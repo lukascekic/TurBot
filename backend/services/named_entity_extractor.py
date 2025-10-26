@@ -60,7 +60,7 @@ class NamedEntityExtractor:
             }
         }
         
-        logger.info("✅ NamedEntityExtractor initialized with Serbian tourism vocabulary")
+        logger.info(" NamedEntityExtractor initialized with Serbian tourism vocabulary")
     
     async def extract_entities_from_message(self, message: str, conversation_history: Optional[List[str]] = None) -> EntityExtractionResult:
         """
@@ -99,7 +99,7 @@ class NamedEntityExtractor:
             )
             
         except Exception as e:
-            logger.error(f"❌ Entity extraction failed for message: {e}")
+            logger.error(f" Entity extraction failed for message: {e}")
             return EntityExtractionResult(
                 entities={},
                 confidence=0.1,
@@ -151,11 +151,11 @@ class NamedEntityExtractor:
             if transport_info:
                 entities.update(transport_info)
             
-            logger.info(f"🔍 Rule-based extraction found {len(entities)} entities")
+            logger.info(f" Rule-based extraction found {len(entities)} entities")
             return entities
             
         except Exception as e:
-            logger.error(f"❌ Rule-based extraction failed: {e}")
+            logger.error(f" Rule-based extraction failed: {e}")
             return {}
     
     async def _extract_entities_with_llm(self, message: str, conversation_history: Optional[List[str]] = None) -> Dict[str, TourismEntity]:
@@ -186,11 +186,11 @@ class NamedEntityExtractor:
             llm_response = response.choices[0].message.content.strip()
             entities = await self._parse_llm_entity_response(llm_response)
             
-            logger.info(f"🤖 LLM extraction found {len(entities)} entities")
+            logger.info(f" LLM extraction found {len(entities)} entities")
             return entities
             
         except Exception as e:
-            logger.error(f"❌ LLM extraction failed: {e}")
+            logger.error(f" LLM extraction failed: {e}")
             return {}
     
     def _extract_destination(self, message: str) -> Optional[str]:
@@ -524,7 +524,7 @@ Ako informacija ne postoji, stavi null. Budi precizan i koristi standardne naziv
             return entities
             
         except Exception as e:
-            logger.error(f"❌ Failed to parse LLM entity response: {e}")
+            logger.error(f" Failed to parse LLM entity response: {e}")
             return {}
     
     async def _merge_entity_results(self, rule_based: Dict[str, TourismEntity], 

@@ -343,7 +343,7 @@ async def chat_stream(
     Stream chat response in real-time for better UX
     Uses existing document_service for search, adds streaming response
     """
-    print(f"🎬 STREAMING CHAT: '{message.content[:50]}...' [Session: {session_id[:8]}]")
+    print(f" STREAMING CHAT: '{message.content[:50]}...' [Session: {session_id[:8]}]")
     
     async def generate_stream():
         try:
@@ -408,7 +408,7 @@ INSTRUKCIJE:
                     # Small delay for natural typing feel
                     await asyncio.sleep(0.02)
             
-            print(f"🎬 STREAMING COMPLETED: {len(full_response)} chars, {chunk_count} chunks")
+            print(f" STREAMING COMPLETED: {len(full_response)} chars, {chunk_count} chunks")
             
             # 6. Generate suggested questions based on content
             suggested_questions = []
@@ -433,10 +433,10 @@ INSTRUKCIJE:
             }
             yield f"data: {json.dumps(final_data)}\n\n"
             
-            print(f"🎉 STREAMING CHAT COMPLETED: {len(full_response)} chars")
+            print(f" STREAMING CHAT COMPLETED: {len(full_response)} chars")
             
         except Exception as e:
-            print(f"❌ STREAMING ERROR: {str(e)}")
+            print(f" STREAMING ERROR: {str(e)}")
             error_data = {
                 "type": "error",
                 "error": str(e),
