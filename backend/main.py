@@ -70,6 +70,7 @@ class ChatResponse(BaseModel):
     structured_data: Dict[str, Any]
     conversation_context: Optional[Dict[str, Any]] = None
     active_entities: Optional[Dict[str, Any]] = None
+    token_usage: Optional[Dict[str, Any]] = None
 
 # Create FastAPI app
 app = FastAPI(
@@ -253,7 +254,8 @@ async def enhanced_chat(chat_message: ChatMessage):
                 "recent_messages": session_stats.get("recent_messages", 0),
                 "historical_entities": session_stats.get("historical_entities", 0)
             },
-            active_entities=dict(current_context.active_entities) if current_context else {}
+            active_entities=dict(current_context.active_entities) if current_context else {},
+            token_usage=response_data.token_usage
         )
         
         print(f"\n🎉 CHAT RESPONSE GENERATED:")

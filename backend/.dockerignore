@@ -1,0 +1,53 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+*.log
+
+# Database files (will be in volumes)
+chroma_db/
+*.db
+*.sqlite3
+
+# Environment
+.env
+.env.local
+
+# Uploads (will be in volumes)
+uploads/
+conversation_data/
+
+# Documentation
+*.md
+LOCAL_TESTING_GUIDE.md
+
+# Tests
+tests/
+test_*.py
+*_test.py
+
+# Git
+.git/
+.gitignore
+
+# OS
+.DS_Store
+Thumbs.db

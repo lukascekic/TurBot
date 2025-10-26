@@ -1,12 +1,19 @@
+# Core framework
 fastapi==0.104.1
 uvicorn[standard]==0.24.0
-langchain-community==0.0.10
-langchain-openai==0.0.8
-chromadb==0.4.15
+pydantic==2.5.2
+
+# OpenAI - use version compatible with newer httpx
+openai>=1.10.0
+tiktoken==0.5.2
+
+# Vector Database - USE SAME VERSION AS LOCAL VENV (database compatibility)
+chromadb==1.0.13
+
+# PDF Processing
 pdfplumber==0.10.0
+
+# Utilities
 python-multipart==0.0.6
 python-dotenv==1.0.0
-openai==1.5.0
-pydantic==2.5.2
-httpx==0.25.2
-numpy==1.24.3 
+numpy==1.24.3

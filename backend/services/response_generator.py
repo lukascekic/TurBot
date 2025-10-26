@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 import asyncio
 import json
 import logging
@@ -18,6 +19,7 @@ class ResponseData:
     structured_data: Dict[str, Any]  # Structured information (prices, amenities, etc.)
     suggested_questions: List[str]  # Follow-up questions
     confidence: float  # Response confidence (0.0 to 1.0)
+    token_usage: Optional[Dict[str, Any]] = None  # Token usage information from OpenAI
     
     def __post_init__(self):
         # Ensure lists are initialized
@@ -27,6 +29,8 @@ class ResponseData:
             self.suggested_questions = []
         if not isinstance(self.structured_data, dict):
             self.structured_data = {}
+        if self.token_usage is None:
+            self.token_usage = {}
         
         # Ensure confidence is in valid range
         self.confidence = max(0.0, min(1.0, self.confidence))
@@ -195,11 +199,21 @@ INSTRUKCIJE:
             generated_response = response.choices[0].message.content.strip()
             
             # Log actual token usage if available
+            token_usage_info = {}
             if hasattr(response, 'usage') and response.usage:
                 input_tokens = response.usage.prompt_tokens
                 output_tokens = response.usage.completion_tokens
                 total_tokens = response.usage.total_tokens
                 total_cost = (input_tokens * 0.000150) + (output_tokens * 0.000600)  # GPT-4o-mini pricing
+                
+                token_usage_info = {
+                    "input_tokens": input_tokens,
+                    "output_tokens": output_tokens,
+                    "total_tokens": total_tokens,
+                    "total_cost": total_cost,
+                    "model": "gpt-4o-mini",
+                    "response_type": "standard"
+                }
                 
                 print(f"   ✅ OpenAI response received: {len(generated_response)} characters")
                 print(f"   💰 ACTUAL TOKEN USAGE:")
@@ -230,7 +244,8 @@ INSTRUKCIJE:
                     "conversation_aware": bool(conversation_context and conversation_context.get('recent_conversation'))
                 },
                 suggested_questions=suggested_questions,
-                confidence=confidence
+                confidence=confidence,
+                token_usage=token_usage_info
             )
             
         except Exception as e:
@@ -241,7 +256,8 @@ INSTRUKCIJE:
                 sources=[],
                 structured_data={},
                 suggested_questions=["Možete li ponoviti pitanje?"],
-                confidence=0.1
+                confidence=0.1,
+                token_usage={}
             )
 
     def _needs_detailed_content(self, query: str) -> bool:
@@ -296,7 +312,8 @@ INSTRUKCIJE:
             sources=[],
             structured_data={"no_results": True, "query": structured_query.semantic_query},
             suggested_questions=suggested_questions,
-            confidence=0.3
+            confidence=0.3,
+            token_usage={}
         )
 
     async def _generate_detailed_response(
@@ -412,10 +429,21 @@ ODGOVOR:"""
             ai_response = response.choices[0].message.content.strip()
             
             # Log token usage if available
+            token_usage_info = {}
             if hasattr(response, 'usage') and response.usage:
                 input_tokens = response.usage.prompt_tokens
                 output_tokens = response.usage.completion_tokens
+                total_tokens = response.usage.total_tokens
                 total_cost = (input_tokens * 0.000150) + (output_tokens * 0.000600)
+                
+                token_usage_info = {
+                    "input_tokens": input_tokens,
+                    "output_tokens": output_tokens,
+                    "total_tokens": total_tokens,
+                    "total_cost": total_cost,
+                    "model": "gpt-4o-mini",
+                    "response_type": "detailed"
+                }
                 
                 print(f"      ✅ Detailed response generated: {len(ai_response)} characters")
                 print(f"      💰 DETAILED RESPONSE TOKEN USAGE:")
@@ -438,7 +466,8 @@ ODGOVOR:"""
                 sources=sources,
                 structured_data=structured_data,
                 suggested_questions=suggested_questions,
-                confidence=0.95  # High confidence with detailed content analysis
+                confidence=0.95,  # High confidence with detailed content analysis
+                token_usage=token_usage_info
             )
             
         except Exception as e:
@@ -450,7 +479,8 @@ ODGOVOR:"""
                 sources=[],
                 structured_data={},
                 suggested_questions=["Molim pokušajte ponovo sa konkretnim pitanjem"],
-                confidence=0.1
+                confidence=0.1,
+                token_usage={}
             )
 
     def _generate_detailed_suggested_questions(
